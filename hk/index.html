@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="yue" data-l="yue"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founder Race 計劃</title><meta name="description" content="計劃你喺Founder Race最後一星期嘅行動。"><meta property="og:title" content="Founder Race 計劃"><meta property="og:description" content="計劃你喺Founder Race最後一星期嘅行動。">
+<meta name="claude:search" content="A planning calculator for the last week of the Founder Race in December. A partner copies the current Momentum Rockstar Points from the back office, then types in new guests and partners planned from today, and sees the points that come on top. Dark page with gold accents, in six languages. Also known as race calculator or points planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0b09;--panel:#191712;--line:#3a3427;--ink:#f7f3ea;--soft:#c9c1b0;--gold:#e8c987}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px max(16px,4vw) 56px}
+h1,h2,b.num{font-family:"Playfair Display",Georgia,serif;font-weight:800;line-height:1.1}
+h1{font-size:clamp(30px,5vw,46px);margin:12px 0 10px;text-wrap:balance}h2{font-size:23px;margin:0}
+p{margin:6px 0;color:var(--soft);max-width:66ch}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+select,button{font:600 16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}a{color:var(--gold);font-weight:600}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+label{font-weight:700;display:block}label small{display:block;font-weight:600;font-size:14px;color:var(--gold)}
+input{width:100%;min-height:48px;font:700 20px Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+label input{margin-top:6px}input::placeholder{color:#7d7666}input[aria-invalid=true]{border-color:#ff8b7a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 112px 84px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row output{text-align:right;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.hint{font-size:14px}.now{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-top:16px;font-weight:600}.now b{font-size:26px;color:var(--gold)}
+.f{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;font-size:22px;font-weight:700;color:var(--gold)}
+.f>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px;color:var(--ink);font-size:16px}
+.f b.num{font-size:25px}.f small{width:100%;text-align:right;font-size:14px;font-weight:400;color:var(--soft)}
+.f>div.res{display:block;background:linear-gradient(135deg,#f3dfb1,#c79f55);border:0;color:#17130a}.res b.num{display:block;font-size:clamp(25px,4.2vw,36px);overflow-wrap:anywhere}
+.err{color:#ffab9d;font-weight:600}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}section{padding:16px}}
+@media(max-width:520px){.three{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 92px 68px;gap:8px}}
+</style></head><body><main>
+<div class="top"><label for="lang" data-t="lang" style="font-weight:600">Sprache</label><select id="lang"></select></div>
+<h1 data-t="title"></h1><p data-t="lead"></p>
+<section><h2 data-t="now"></h2><p><span data-t="where"></span> <a href="https://milliondollarcode.ai/pro/pocket" target="_blank" rel="noopener" data-t="open"></a></p>
+<label for="now" style="margin-top:14px"><span data-t="nowl"></span><input id="now" autocomplete="off" autocapitalize="characters" placeholder="0"></label><p class="hint" id="is" aria-live="polite"></p><p class="err" id="err" hidden></p></section>
+<section><div class="two"><div><h2 data-t="new"></h2><p data-t="newh"></p><div id="rows"></div><p class="hint" data-t="sprHow"></p><p class="hint" data-t="oslh"></p></div>
+<div aria-live="polite"><div id="sum"></div><p class="hint" data-t="note"></p><button id="reset" type="button" data-t="reset"></button></div></div></section>
+</main>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input').forEach(e=>{was[e.id]=''}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,b])=>{const e=$(i);if(e&&e.value!==b){e.value=b;e.dispatchEvent(new Event('input',{bubbles:true}))}})})</script>
+<script>{
+const T={
+ "de": {
+  "n": "Deutsch",
+  "title": "Founder Race: dein Plan bis 31. Dezember",
+  "lead": "Trag oben deine Momentum Rockstar Points ein und darunter, was du ab heute noch holst. Dann siehst du, was obendrauf kommt.",
+  "now": "Dein Stand jetzt",
+  "where": "Schreib die Zahl genau so aus deinem Backoffice ab, zum Beispiel 32,5B.",
+  "open": "Meine Zahlen in MDC öffnen",
+  "check": "Deine Momentum Rockstar Points jetzt",
+  "new": "Ab heute neu",
+  "newh": "Nur was neu dazukommt, nicht die Monatssumme.",
+  "times": "Das ist {x}-mal so viel wie jetzt.",
+  "note": "Vorsichtig gerechnet: nur neue Punkte × neues PTV × neues OSL PV. Im Backoffice zählt das Neue auch mit deinem bisherigen Stand mal, dort wird es mehr. Neue Punkte zählen einfach, ohne neuen Wochenbonus. Deine Eingaben bleiben nur in deinem Browser.",
+  "reset": "Alles leeren",
+  "lang": "Sprache",
+  "bad": "Bitte eine Zahl eintragen, zum Beispiel 32,5B oder 32500000000.",
+  "nowl": "Momentum Rockstar Points jetzt",
+  "is": "Das sind {n} Punkte.",
+  "nm": "Neue Punkte",
+  "np": "Neues PTV",
+  "noo": "Neues OSL PV",
+  "plus": "Kommt mindestens obendrauf",
+  "end": "Momentum Rockstar Points am 31. Dezember, mindestens",
+  "oslh": "OSL PV: Wir rechnen 1.000 PV pro neuem Team-Partner. Trag deine eigene Zahl ein, wenn du es genauer weißt.",
+  "sprTeamGuest": "Gäste auf deinen Team-Zooms",
+  "sprTeamPartner": "Neue Partner über deine Team-Zooms",
+  "sprOwnGuest": "Persönliche Zoom-Gäste",
+  "sprOwnPartner": "Persönliche First-Line-Partner",
+  "sprEach": "je {n} Punkte",
+  "sprOsl": "Neues OSL PV",
+  "sprHow": "Team-Zooms zählen, wenn du der Host bist. Jeder persönliche First-Line-Partner bringt rund 1.000 PV für dein PTV.",
+  "calcOslHint": "OSL PV = das gesamte PV deines Outside Strong Leg, keine ID-Nummern. Faustregel: pro Partner rund 1.000 PV.",
+  "sprSplit": "jetzt {a} + ab heute {b}",
+  "sprResult": "Deine Momentum Points am 31. Dezember"
+ },
+ "en": {
+  "n": "English",
+  "title": "Founder Race: your plan until 31 December",
+  "lead": "Enter your Momentum Rockstar Points first, then what you will add from today. You see what comes on top.",
+  "now": "Your numbers now",
+  "where": "Copy the number exactly as your back office shows it, for example 32.5B.",
+  "open": "Open my numbers in MDC",
+  "check": "Your Momentum Rockstar Points now",
+  "new": "New from today",
+  "newh": "Only what you add, not the month total.",
+  "times": "That is {x} times what you have now.",
+  "note": "A careful estimate: only new points × new PTV × new OSL PV. In the back office the new part also multiplies with what you already have, so it will be more there. New points count single, without a new weekly bonus. Your entries stay in your browser only.",
+  "reset": "Clear all",
+  "lang": "Language",
+  "bad": "Please enter a number, for example 32.5B or 32500000000.",
+  "nowl": "Momentum Rockstar Points now",
+  "is": "That is {n} points.",
+  "nm": "New points",
+  "np": "New PTV",
+  "noo": "New OSL PV",
+  "plus": "Comes on top, at least",
+  "end": "Momentum Rockstar Points on 31 December, at least",
+  "oslh": "OSL PV: we count 1,000 PV per new team partner. Enter your own number if you know it better.",
+  "sprTeamGuest": "Guests on your team Zooms",
+  "sprTeamPartner": "New partners from your team Zooms",
+  "sprOwnGuest": "Personal Zoom guests",
+  "sprOwnPartner": "Personal first-line partners",
+  "sprEach": "{n} points each",
+  "sprOsl": "New OSL PV",
+  "sprHow": "Team Zooms count when you are the host. Each personal first-line partner brings about 1,000 PV for your PTV.",
+  "calcOslHint": "OSL PV = the total PV of your Outside Strong Leg, not ID numbers. Rule of thumb: about 1,000 PV per partner.",
+  "sprSplit": "now {a} + from today {b}",
+  "sprResult": "Your Momentum Points on 31 December"
+ },
+ "vi": {
+  "n": "Tiếng Việt",
+  "title": "Founder Race: kế hoạch của bạn đến 31/12",
+  "lead": "Nhập Momentum Rockstar Points hiện tại trước, sau đó nhập phần bạn sẽ thêm từ hôm nay. Bạn sẽ thấy được cộng thêm bao nhiêu.",
+  "now": "Số liệu hiện tại của bạn",
+  "where": "Chép lại đúng con số trong back office của bạn, ví dụ 32,5B.",
+  "open": "Mở số liệu của tôi trong MDC",
+  "check": "Momentum Rockstar Points hiện tại",
+  "new": "Mới từ hôm nay",
+  "newh": "Chỉ nhập phần thêm mới, không nhập tổng cả tháng.",
+  "times": "Gấp {x} lần hiện tại.",
+  "note": "Ước tính thận trọng: chỉ điểm mới × PTV mới × OSL PV mới. Trong back office, phần mới còn được nhân với số liệu đã có, nên sẽ nhiều hơn. Điểm mới được tính một lần, chưa gồm thưởng tuần mới. Dữ liệu chỉ lưu trong trình duyệt của bạn.",
+  "reset": "Xóa hết",
+  "lang": "Ngôn ngữ",
+  "bad": "Vui lòng nhập một con số, ví dụ 32,5B hoặc 32500000000.",
+  "nowl": "Momentum Rockstar Points hiện tại",
+  "is": "Tức là {n} điểm.",
+  "nm": "Điểm mới",
+  "np": "PTV mới",
+  "noo": "OSL PV mới",
+  "plus": "Được cộng thêm ít nhất",
+  "end": "Momentum Rockstar Points vào ngày 31/12, ít nhất",
+  "oslh": "OSL PV: tính 1.000 PV cho mỗi đối tác mới của nhóm. Hãy nhập số của bạn nếu bạn biết chính xác hơn.",
+  "sprTeamGuest": "Khách trong Zoom nhóm của bạn",
+  "sprTeamPartner": "Đối tác mới từ Zoom nhóm của bạn",
+  "sprOwnGuest": "Khách Zoom cá nhân",
+  "sprOwnPartner": "Đối tác First-Line cá nhân",
+  "sprEach": "{n} điểm mỗi người",
+  "sprOsl": "OSL PV mới",
+  "sprHow": "Zoom nhóm được tính khi bạn là người chủ trì. Mỗi đối tác First-Line cá nhân mang lại khoảng 1.000 PV cho PTV của bạn.",
+  "calcOslHint": "OSL PV = toàn bộ PV của Outside Strong Leg, không phải số ID. Ước tính: khoảng 1.000 PV mỗi đối tác.",
+  "sprSplit": "hiện tại {a} + từ hôm nay {b}",
+  "sprResult": "Momentum Points của bạn vào ngày 31/12"
+ },
+ "zh": {
+  "n": "中文",
+  "title": "Founder Race：到12月31日的计划",
+  "lead": "先填写你目前的Momentum Rockstar积分，再填写从今天起要新增的数量，就能看到会增加多少。",
+  "now": "你目前的数据",
+  "where": "请按后台显示的数字原样填写，例如32.5B。",
+  "open": "在MDC中打开我的数据",
+  "check": "你目前的Momentum Rockstar积分",
+  "new": "从今天起新增",
+  "newh": "只填写新增的数量，不是整月总数。",
+  "times": "是目前的{x}倍。",
+  "note": "保守估算：只计算新增积分 × 新增PTV × 新增OSL PV。在后台，新增部分还会与你已有的数据相乘，所以实际会更多。新积分按单倍计算，不含新的每周奖励。内容只保存在你的浏览器中。",
+  "reset": "全部清空",
+  "lang": "语言",
+  "bad": "请输入数字，例如32.5B或32500000000。",
+  "nowl": "目前的Momentum Rockstar积分",
+  "is": "即{n}积分。",
+  "nm": "新增积分",
+  "np": "新增PTV",
+  "noo": "新增OSL PV",
+  "plus": "至少增加",
+  "end": "12月31日的Momentum Rockstar积分（至少）",
+  "oslh": "OSL PV：每位新团队伙伴按1,000 PV计算。如果你知道更准确的数字，请自行填写。",
+  "sprTeamGuest": "你的团队Zoom嘉宾",
+  "sprTeamPartner": "来自你的团队Zoom的新伙伴",
+  "sprOwnGuest": "个人Zoom嘉宾",
+  "sprOwnPartner": "个人一线伙伴",
+  "sprEach": "每位{n}积分",
+  "sprOsl": "新增OSL PV",
+  "sprHow": "由你主持的团队Zoom才计分。每位个人一线伙伴为你的PTV带来约1,000 PV。",
+  "calcOslHint": "OSL PV = 你强腿以外的全部业绩，不是ID数量。估算：每位伙伴约1,000 PV。",
+  "sprSplit": "目前{a} + 今天起{b}",
+  "sprResult": "你在12月31日的Momentum积分"
+ },
+ "yue": {
+  "n": "繁體中文（香港）",
+  "title": "Founder Race：到12月31日嘅計劃",
+  "lead": "先填寫你而家嘅Momentum Rockstar積分，再填寫由今日起要新增嘅數量，就會見到會加幾多。",
+  "now": "你而家嘅數據",
+  "where": "請照後台顯示嘅數字填寫，例如32.5B。",
+  "open": "喺MDC開啟我嘅數據",
+  "check": "你而家嘅Momentum Rockstar積分",
+  "new": "由今日起新增",
+  "newh": "只填寫新增嘅數量，唔係成個月嘅總數。",
+  "times": "係而家嘅{x}倍。",
+  "note": "保守估算：只計新增積分 × 新增PTV × 新增OSL PV。喺後台，新增部分仲會同你已有嘅數據相乘，所以實際會更多。新積分按單倍計算，唔包括新嘅每週獎勵。內容只會留喺你嘅瀏覽器。",
+  "reset": "全部清除",
+  "lang": "語言",
+  "bad": "請輸入數字，例如32.5B或者32500000000。",
+  "nowl": "而家嘅Momentum Rockstar積分",
+  "is": "即係{n}積分。",
+  "nm": "新增積分",
+  "np": "新增PTV",
+  "noo": "新增OSL PV",
+  "plus": "至少增加",
+  "end": "12月31日嘅Momentum Rockstar積分（至少）",
+  "oslh": "OSL PV：每位新團隊夥伴按1,000 PV計算。如果你知道更準確嘅數字，請自行填寫。",
+  "sprTeamGuest": "你嘅團隊Zoom嘉賓",
+  "sprTeamPartner": "嚟自你嘅團隊Zoom嘅新夥伴",
+  "sprOwnGuest": "個人Zoom嘉賓",
+  "sprOwnPartner": "個人一線夥伴",
+  "sprEach": "每位{n}積分",
+  "sprOsl": "新增OSL PV",
+  "sprHow": "由你主持嘅團隊Zoom先計分。每位個人一線夥伴為你嘅PTV帶嚟大約1,000 PV。",
+  "calcOslHint": "OSL PV = 你強腿以外嘅全部業績，唔係ID數目。估算：每位夥伴大約1,000 PV。",
+  "sprSplit": "而家{a} + 今日起{b}",
+  "sprResult": "你喺12月31日嘅Momentum積分"
+ },
+ "it": {
+  "n": "Italiano",
+  "title": "Founder Race: il tuo piano fino al 31 dicembre",
+  "lead": "Inserisci prima i tuoi Momentum Rockstar Points, poi ciò che aggiungerai da oggi. Vedrai quanto si aggiunge.",
+  "now": "I tuoi numeri adesso",
+  "where": "Copia il numero esattamente come appare nel tuo back office, per esempio 32,5B.",
+  "open": "Apri i miei numeri in MDC",
+  "check": "I tuoi Momentum Rockstar Points adesso",
+  "new": "Nuovo da oggi",
+  "newh": "Solo ciò che aggiungi, non il totale del mese.",
+  "times": "È {x} volte quello che hai adesso.",
+  "note": "Stima prudente: solo nuovi punti × nuovo PTV × nuovo OSL PV. Nel back office la parte nuova si moltiplica anche con ciò che hai già, quindi lì sarà di più. I nuovi punti contano una volta, senza un nuovo bonus settimanale. I dati restano solo nel tuo browser.",
+  "reset": "Cancella tutto",
+  "lang": "Lingua",
+  "bad": "Inserisci un numero, per esempio 32,5B o 32500000000.",
+  "nowl": "Momentum Rockstar Points adesso",
+  "is": "Sono {n} punti.",
+  "nm": "Nuovi punti",
+  "np": "Nuovo PTV",
+  "noo": "Nuovo OSL PV",
+  "plus": "Si aggiungono almeno",
+  "end": "Momentum Rockstar Points al 31 dicembre, almeno",
+  "oslh": "OSL PV: calcoliamo 1.000 PV per ogni nuovo partner del team. Inserisci il tuo numero se lo conosci meglio.",
+  "sprTeamGuest": "Ospiti nei tuoi Zoom di team",
+  "sprTeamPartner": "Nuovi partner dai tuoi Zoom di team",
+  "sprOwnGuest": "Ospiti Zoom personali",
+  "sprOwnPartner": "Partner first line personali",
+  "sprEach": "{n} punti ciascuno",
+  "sprOsl": "Nuovo OSL PV",
+  "sprHow": "Gli Zoom di team contano quando sei tu l'host. Ogni partner first line personale porta circa 1.000 PV al tuo PTV.",
+  "calcOslHint": "OSL PV = il PV totale del tuo Outside Strong Leg, non i numeri ID. Regola pratica: circa 1.000 PV per partner.",
+  "sprSplit": "ora {a} + da oggi {b}",
+  "sprResult": "I tuoi Momentum Points al 31 dicembre"
+ },
+ "no": {
+  "n": "Norsk",
+  "title": "Founder Race: planen din til 31. desember",
+  "lead": "Skriv først inn dine Momentum Rockstar Points, og så det du får i tillegg fra i dag. Da ser du hva som kommer på toppen.",
+  "now": "Tallene dine nå",
+  "where": "Skriv av tallet nøyaktig slik det står i back office, for eksempel 32,5B.",
+  "open": "Åpne tallene mine i MDC",
+  "check": "Dine Momentum Rockstar Points nå",
+  "new": "Nytt fra i dag",
+  "newh": "Bare det som kommer i tillegg, ikke månedssummen.",
+  "times": "Det er {x} ganger det du har nå.",
+  "note": "Forsiktig regnet: bare nye poeng × ny PTV × ny OSL PV. I back office ganges det nye også med det du allerede har, så der blir det mer. Nye poeng telles én gang, uten ny ukesbonus. Det du skriver inn, blir bare i nettleseren din.",
+  "reset": "Tøm alt",
+  "lang": "Språk",
+  "bad": "Skriv inn et tall, for eksempel 32,5B eller 32500000000.",
+  "nowl": "Momentum Rockstar Points nå",
+  "is": "Det er {n} poeng.",
+  "nm": "Nye poeng",
+  "np": "Ny PTV",
+  "noo": "Ny OSL PV",
+  "plus": "Kommer på toppen, minst",
+  "end": "Momentum Rockstar Points 31. desember, minst",
+  "oslh": "OSL PV: vi regner 1 000 PV per ny team-partner. Skriv inn ditt eget tall hvis du vet det bedre.",
+  "sprTeamGuest": "Gjester på dine team-Zoomer",
+  "sprTeamPartner": "Nye partnere fra dine team-Zoomer",
+  "sprOwnGuest": "Personlige Zoom-gjester",
+  "sprOwnPartner": "Personlige first line-partnere",
+  "sprEach": "{n} poeng hver",
+  "sprOsl": "Ny OSL PV",
+  "sprHow": "Team-Zoomer teller når du er vert. Hver personlige first line-partner gir rundt 1 000 PV til din PTV.",
+  "calcOslHint": "OSL PV = hele PV-en i ditt Outside Strong Leg, ikke ID-numre. Tommelfingerregel: rundt 1 000 PV per partner.",
+  "sprSplit": "nå {a} + fra i dag {b}",
+  "sprResult": "Dine Momentum Points 31. desember"
+ }
+};
+const LOC={de:"de-DE",en:"en-GB",vi:"vi-VN",zh:"zh-CN",yue:"zh-HK",it:"it-IT",no:"nb-NO"};
+// points per activity: the live rules of the race
+const F=[["pg","sprOwnGuest",200],["tg","sprTeamGuest",100],["pp","sprOwnPartner",2000],["tp","sprTeamPartner",1000],["no","sprOsl",0]];
+const PV=1000, IDS=["now",...F.map(f=>f[0])], $=i=>document.getElementById(i), KEY="founder-race-plan-2";
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const nav=(navigator.language||"en").slice(0,2);let lang=T[document.documentElement.dataset.l]?document.documentElement.dataset.l:T[saved.lang]?saved.lang:/^(zh-(HK|TW|Hant|MO)|yue)/i.test(navigator.language||"")?"yue":T[nav]?nav:/^n[bn]/.test(nav)?"no":"en";
+$("rows").innerHTML=F.map(([id,,p])=>'<div class="row"><label for="'+id+'"><span id="l-'+id+'"></span>'+(p?'<small id="e-'+id+'"></small>':'')+'</label><input id="'+id+'" inputmode="numeric" autocomplete="off" placeholder="0"><output id="o-'+id+'" for="'+id+'"></output></div>').join("");
+$("lang").innerHTML=Object.keys(T).map(l=>'<option value="'+l+'">'+T[l].n+'</option>').join("");
+const clean=s=>s.replace(/[\s.,'’\u00a0\u202f]/g,""), ok=s=>/^\d{0,9}$/.test(clean(s)), num=i=>ok($(i).value)?Number(clean($(i).value)):0;
+// the back office shows 56.4K / 1.2M / 32.50B / 4.1T; full numbers with separators work too. null = not a number
+const MUL={"":1,k:1e3,m:1e6,mio:1e6,b:1e9,mrd:1e9,t:1e12,bio:1e12,q:1e15};
+const big=s=>{const m=s.trim().toLowerCase().replace(/[\s\u00a0\u202f'’]/g,"").match(/^([\d.,]*)([a-z]*)\.?$/);if(!m||!(m[2] in MUL))return null;if(!m[1])return m[2]?null:0;
+  if(!m[2])return /^(\d+|\d{1,3}([.,]\d{3})+)$/.test(m[1])?Number(m[1].replace(/[.,]/g,"")):null;
+  const i=Math.max(m[1].lastIndexOf("."),m[1].lastIndexOf(",")),x=Number(i<0?m[1]:m[1].slice(0,i).replace(/[.,]/g,"")+"."+m[1].slice(i+1));return Number.isFinite(x)?Math.round(x*MUL[m[2]]):null};
+const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);
+function draw(){
+  const t=T[lang],nf=new Intl.NumberFormat(LOC[lang]),f=n=>nf.format(n);
+  const now=big($("now").value);let bad=now===null;$("now").setAttribute("aria-invalid",bad);
+  for(const [id] of F){const w=!ok($(id).value);$(id).setAttribute("aria-invalid",w);bad=bad||w}
+  $("err").hidden=!bad;$("err").textContent=t.bad;$("is").textContent=now?fill(t.is,{n:f(now)}):"";
+  for(const [id,,p] of F)if(p)$("o-"+id).textContent="+"+f(num(id)*p);
+  // the current score is copied, never recalculated; on top: new points x new PTV x new OSL PV (nothing new in PTV / OSL counts as 1)
+  const auto=num("tp")*PV;$("no").placeholder=f(auto);
+  const pts=F.reduce((s,[id,,p])=>s+num(id)*p,0), ptv=num("pp")*PV, osl=$("no").value.trim()?num("no"):auto, plus=pts*Math.max(1,ptv)*Math.max(1,osl);
+  $("sum").innerHTML=[[t.nm,pts],[t.np,ptv],[t.noo,osl]].map(([l,v],i)=>'<div class="f"><span>'+(i?"×":"")+'</span><div><span>'+l+'</span><b class="num">'+f(v)+'</b></div></div>').join("")
+   +'<div class="f"><span>=</span><div><span>'+t.plus+'</span><b class="num" id="plus">+'+f(plus)+'</b></div></div><div class="f"><span></span><div class="res"><span>'+t.end+'</span><b class="num" id="end">'+(now===null?"–":f(now+plus))+'</b></div></div>';
+}
+function setLang(){const t=T[lang];document.documentElement.lang=lang;$("lang").value=lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  for(const [id,k,p] of F){$("l-"+id).textContent=t[k];if(p)$("e-"+id).textContent=fill(t.sprEach,{n:new Intl.NumberFormat(LOC[lang]).format(p)})}draw()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({lang,...Object.fromEntries(IDS.map(i=>[i,$(i).value]))}))}catch{}};
+for(const i of IDS){if(typeof saved[i]==="string")$(i).value=saved[i];$(i).addEventListener("input",()=>{draw();save()})}
+$("lang").addEventListener("change",e=>{lang=e.target.value;setLang();save()});
+$("reset").addEventListener("click",()=>{for(const i of IDS)$(i).value="";draw();save()});
+setLang();
+}</script></body></html>
